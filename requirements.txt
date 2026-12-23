@@ -1,0 +1,31 @@
+# Python 3.13 (the versions below were tested on Python 3.13.16).
+# Install in a virtual environment:
+#   python -m venv venv
+#   venv/bin/pip install -r requirements.txt        (Windows: venv\Scripts\pip install -r requirements.txt)
+#
+# Two lines need care:
+#   * ultralytics pulls in PyTorch. On a GPU machine, install the matching torch build first from the
+#     PyTorch website, then run the command above. Otherwise pip installs the CPU build.
+#   * gunicorn runs on Linux and macOS only. Windows can use another WSGI server or runserver for testing.
+
+# --- Web app (tested) ---
+Django==6.1.2
+python-decouple==3.8          # reads .env (see .env.example)
+whitenoise==6.12.0            # serves static files
+reportlab==5.0.1              # challan PDFs
+pillow==13.0.0                # images (also used by reportlab)
+numpy==2.5.4
+
+# --- Computer vision (tested) ---
+opencv-python-headless==5.0.0.93   # frames, video, drawing; "headless" needs no desktop GUI
+imageio-ffmpeg==0.6.0              # ffmpeg binary for the H.264 annotated videos
+lap==0.5.13                        # tracking assignment used by YOLO's model.track()
+
+# --- Detection and OCR (NOT installed in the test environment; pinned to the version on PyPI) ---
+ultralytics==8.4.182          # YOLOv8 models: vehicles, helmets, plates, emergency, three-wheelers
+easyocr==1.7.2                # number-plate text reading
+
+# --- Only needed in some setups (pip still installs these lines; remove them if you do not need them) ---
+psycopg[binary]==3.3.6        # only if DB_ENGINE=postgres in .env (default is SQLite, no driver needed)
+pyyaml==6.0.3                # training scripts read dataset YAML files (ultralytics also needs it)
+gunicorn                      # production server, Linux/macOS (see note above)

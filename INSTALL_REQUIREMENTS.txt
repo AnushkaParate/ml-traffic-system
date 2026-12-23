@@ -1,0 +1,88 @@
+ML TRAFFIC MANAGEMENT SYSTEM - INSTALLATION REQUIREMENTS
+=========================================================
+
+WHAT YOU NEED ON ANY PC
+-----------------------
+1. Python 3.13 (tested with 3.13.16). Download from https://www.python.org/downloads/
+   On Windows tick "Add python.exe to PATH" during install.
+2. About 3 GB free disk space (PyTorch and EasyOCR are large).
+3. Internet connection for the first install.
+4. Optional: an NVIDIA GPU makes training faster. Detection works on CPU.
+
+PYTHON PACKAGES (all listed in requirements.txt, with exact versions)
+---------------------------------------------------------------------
+Web app:        Django 6.1.2, python-decouple, whitenoise, reportlab, pillow, numpy
+Computer vision: opencv-python-headless, imageio-ffmpeg, lap
+Detection/OCR:  ultralytics 8.4.182 (installs PyTorch), easyocr 1.7.2
+Optional:       psycopg[binary] (only for PostgreSQL), pyyaml (training), gunicorn (Linux/macOS server)
+
+MODEL FILES (must be inside the project folder)
+-----------------------------------------------
+Included in this package:
+  yolov8n.pt               standard YOLO model (cars, buses, trucks, motorcycles, people)
+  models/helmet.pt         helmet / no-helmet model
+  weights/best.pt          vehicle model (not used for counting)
+NOT included (features stay off until these are trained):
+  models/three_wheeler.pt  auto / e-rickshaw model  -> training/colab/04_three_wheeler.ipynb
+  models/plate.pt          number plate detector    -> training/colab/02_number_plate.ipynb
+  models/emergency.pt      ambulance / fire truck   -> training/colab/03_ambulance_fire_truck.ipynb
+Check what is installed at any time:  python manage.py check_models
+
+INSTALL STEPS - WINDOWS
+-----------------------
+Open Command Prompt in the project folder (the one that contains manage.py):
+
+  python -m venv venv
+  venv\Scripts\activate
+  python -m pip install --upgrade pip
+  pip install -r requirements.txt
+  copy .env.example .env
+  notepad .env          (set SECRET_KEY to a long random string; keep DEBUG=True for local use)
+  python manage.py migrate
+  python manage.py check
+  python manage.py runserver
+
+Then open http://127.0.0.1:8000/
+
+INSTALL STEPS - LINUX / MACOS
+-----------------------------
+  python3.13 -m venv venv
+  source venv/bin/activate
+  python -m pip install --upgrade pip
+  pip install -r requirements.txt
+  cp .env.example .env
+  nano .env             (set SECRET_KEY)
+  python manage.py migrate
+  python manage.py check
+  python manage.py runserver
+
+Then open http://127.0.0.1:8000/
+
+CREATE THE ADMIN ACCOUNT
+------------------------
+  python manage.py createsuperuser
+Then in /admin/ open the Profile for that user and set role = Traffic Admin.
+
+GPU PYTORCH (optional, only if you have an NVIDIA GPU)
+------------------------------------------------------
+Install the matching PyTorch build BEFORE step "pip install -r requirements.txt":
+  pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+Check the correct command for your CUDA version at https://pytorch.org/get-started/locally/
+
+RUN THE TESTS
+-------------
+  python manage.py test
+
+TESTED ON
+---------
+Linux (cloud sandbox), Python 3.13.16, requirements.txt installed in a fresh virtual environment.
+216 tests passed, system check clean.
+Windows and macOS were not tested by the developer of this package; the steps above follow the
+same commands as the README.
+
+TROUBLESHOOTING
+---------------
+- "No module named ultralytics": the virtual environment is not active. Run the activate line again.
+- Pages say a model is "not installed": that feature is off until its .pt file is in models/.
+- Email shows in the terminal: EMAIL_BACKEND is unset while DEBUG=True. This is expected.
+- Keep .env private. Never share or zip it with real secrets.
